@@ -1,0 +1,49 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+uploads/
+temp/
+generated_reports/
+*.pyc
+*.log
+
+# Virtual environments
+.venv/
+.venv-*/
+venv/
+
+# Test and lint caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+node_modules/
+_xlytics-v2-publish/
+.agents/
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Private keys and certificates
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx

@@ -1,0 +1,56 @@
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: xlytics-redis
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    volumes:
+      - xlytics_redis_data:/data
+
+  api:
+    build: .
+    container_name: xlytics-api
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL to your Supabase PostgreSQL connection string}
+      STORAGE_BACKEND: local
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY for local Compose}
+      COOKIE_SECURE: "false"
+      CELERY_FALLBACK_TO_INLINE: "false"
+    depends_on:
+      redis:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./uploads:/app/uploads
+
+  worker:
+    build: .
+    container_name: xlytics-worker
+    command: ["celery", "-A", "app.core.celery_app:celery_app", "worker", "--loglevel=info", "--queues=profiling"]
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL to your Supabase PostgreSQL connection string}
+      STORAGE_BACKEND: local
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY for local Compose}
+      COOKIE_SECURE: "false"
+      CELERY_FALLBACK_TO_INLINE: "false"
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./uploads:/app/uploads
+
+volumes:
+  xlytics_redis_data:
