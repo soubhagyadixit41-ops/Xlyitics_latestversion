@@ -3,7 +3,7 @@ from typing import Optional
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, UploadFile, status
 from sqlalchemy.orm import Session
-
+from app.core.config import Settings, get_settings
 from app.api.dependencies.auth import get_current_user, get_optional_current_user
 from app.api.deps import get_dataset_service, get_llm_service
 from app.core.config import get_settings
@@ -47,12 +47,13 @@ async def upload_file(
     db: Session = Depends(get_db),
     dataset_service: DatasetService = Depends(get_dataset_service),
     llm_service: LLMService = Depends(get_llm_service),
+    settings: Settings = Depends(get_settings),
 ) -> UploadResponse:
     """Upload, validate, and persist a private CSV or Excel dataset for the current user."""
     dataset, df = await dataset_service.save_upload(db, file, owner_id=current_user.id)
     try:
         llm_service.cache_dataset_context(db, dataset.id, df)
-        job = JobQueueService(get_settings(), db).enqueue_profile_job(
+        job  = JobQueueService(settings, db).enqueue_profile_job(
             dataset_id=str(dataset.id),
             user_id=str(current_user.id),
             background_tasks=background_tasks,

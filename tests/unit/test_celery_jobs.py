@@ -26,6 +26,7 @@ class TestCeleryJobService(unittest.TestCase):
                 DATABASE_URL=f"sqlite:///{db_path}",
                 JWT_SECRET_KEY="test-only-job-secret",
                 CELERY_FALLBACK_TO_INLINE=False,
+                CELERY_BROKER_URL="memory://",
             )
             factory = get_session_factory(settings)
             engine = factory.kw["bind"]
